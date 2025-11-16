@@ -23,13 +23,19 @@ FROM node:24-alpine AS release
 # Add MCP registry validation label
 LABEL io.modelcontextprotocol.server.name="io.github.domdomegg/airtable-mcp-server"
 
+# Expose port 8080 for HTTP server
+EXPOSE 8080
+
 # Set working directory
 WORKDIR /app
 
 # Copy the build files from the previous stage
 COPY --from=builder /app/dist /app/dist
-COPY --from=builder /app/package.json /app/package.json 
+COPY --from=builder /app/package.json /app/package.json
 COPY --from=builder /app/node_modules /app/node_modules
 
-# Set the entry point to run the server
-ENTRYPOINT ["node", "dist/index.js"]
+# Set environment variable for port
+ENV PORT=8080
+
+# Set the entry point to run the HTTP server
+ENTRYPOINT ["node", "dist/httpServer.js"]
